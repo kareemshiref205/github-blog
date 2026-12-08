@@ -12,7 +12,7 @@ export const siteConfig = {
     'documenting what I learn',
   ],
   intro:
-    "I write about the technical problems I work through: security research, backend engineering, and whatever I'm learning next.",
+    'I share my experiences across security research, backend engineering, and other areas of computing and engineering.',
   social: {
     github: 'https://github.com/kareemshiref205',
     linkedin: 'https://linkedin.com/in/REPLACE_ME',
