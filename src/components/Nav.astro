@@ -1,48 +1,110 @@
 ---
+/**
+ * Top navigation (§3.2, redesigned for scalability):
+ * wordmark left; primary links + "Categories" dropdown center-right; social
+ * icons right. The dropdown lists every registry entry (icon, name, count),
+ * so adding a category requires no nav changes.
+ */
 import { siteConfig } from '../config/site';
 import { categories } from '../config/categories';
-import { Github, Linkedin, Twitter } from 'lucide-astro';
+import { getCollection } from 'astro:content';
+import { Github, Linkedin, ChevronDown } from 'lucide-astro';
+import { FileText, Terminal } from 'lucide-astro';
+import XIcon from './XIcon.astro';
 import { withBase } from '../lib/base';
 
 const { wordmark, social } = siteConfig;
-// Nav shows the first two categories by slug convention (top 2–3, §3.2).
-const navCategories = categories.slice(0, 3);
-const navLinks = [
-  { href: withBase(`/${navCategories[0]?.slug ?? 'writeups'}/`), label: navCategories[0]?.name ?? 'Writeups' },
-  ...(navCategories[1]
-    ? [{ href: withBase(`/${navCategories[1].slug}/`), label: navCategories[1].name }]
-    : []),
-  { href: withBase('/about/'), label: 'About' },
-];
+
+const counts = new Map<string, number>();
+const articles = await getCollection('articles', ({ data }) => !data.draft);
+for (const a of articles) counts.set(a.data.category, (counts.get(a.data.category) ?? 0) + 1);
+
+const icons: Record<string, typeof FileText> = {
+  'file-text': FileText,
+  terminal: Terminal,
+};
 
 const socials = [
   { href: social.github, label: 'GitHub', Icon: Github },
   { href: social.linkedin, label: 'LinkedIn', Icon: Linkedin },
-  { href: social.x, label: 'X', Icon: Twitter },
+  { href: social.x, label: 'X (Twitter)', Icon: XIcon },
 ];
 ---
 
 <nav
-  class="sticky top-0 z-40 border-b border-line bg-base/80 backdrop-blur-md"
+  class="sticky top-0 z-40 border-b border-line bg-base/85 backdrop-blur-md"
   aria-label="Main navigation"
 >
-  <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-    <a href={withBase('/')} class="font-mono text-lg font-semibold tracking-tight text-ink transition-colors hover:text-accent">
-      {wordmark}<span class="text-accent">_</span>
+  <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-4 sm:px-6">
+    <a
+      href={withBase('/')}
+      class="shrink-0 font-mono text-base font-semibold tracking-tight text-ink transition-colors hover:text-accent"
+    >
+      {wordmark}<span class="text-accent">.</span>
     </a>
 
-    <!-- Desktop links -->
+    <!-- Desktop navigation -->
     <div class="hidden items-center gap-1 md:flex">
-      {navLinks.map((link) => (
-        <a
-          href={link.href}
-          class="rounded-md px-3 py-2 text-sm text-ink-muted transition-colors hover:bg-raised hover:text-ink"
+      <div class="relative" data-dropdown-root>
+        <button
+          type="button"
+          id="categories-button"
+          data-dropdown-button
+          class="flex items-center gap-1.5 rounded-md px-3 py-2 text-sm text-ink-muted transition-colors hover:bg-raised hover:text-ink"
+          aria-expanded="false"
+          aria-haspopup="true"
+          aria-controls="categories-menu"
         >
-          {link.label}
-        </a>
-      ))}
+          Categories
+          <ChevronDown size={14} class="transition-transform" data-dropdown-chevron />
+        </button>
+
+        <div
+          id="categories-menu"
+          data-dropdown-menu
+          class="invisible absolute left-0 top-full mt-2 w-96 origin-top-left scale-95 rounded-xl border border-line bg-surface p-2 opacity-0 shadow-2xl shadow-black/50 transition-all duration-150 data-[open]:visible data-[open]:scale-100 data-[open]:opacity-100"
+          role="menu"
+          aria-labelledby="categories-button"
+        >
+          {categories.map((category) => {
+            const Icon = icons[category.icon] ?? FileText;
+            return (
+              <a
+                href={withBase(`/${category.slug}/`)}
+                role="menuitem"
+                class="group flex items-start gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-raised"
+                style={`--category-accent: ${category.accentColor};`}
+              >
+                <span
+                  class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md border"
+                  style={`color: var(--category-accent); border-color: color-mix(in srgb, var(--category-accent) 35%, transparent); background: color-mix(in srgb, var(--category-accent) 10%, transparent);`}
+                >
+                  <Icon size={15} />
+                </span>
+                <span class="min-w-0">
+                  <span class="block text-sm font-medium text-ink">{category.name}</span>
+                  <span class="block truncate text-xs text-ink-faint">{category.description}</span>
+                </span>
+                <span class="ml-auto mt-1 shrink-0 font-mono text-[11px] text-ink-faint">
+                  {counts.get(category.slug) ?? 0}
+                </span>
+              </a>
+            );
+          })}
+        </div>
+      </div>
+
+      <a
+        href={withBase('/about/')}
+        class="rounded-md px-3 py-2 text-sm text-ink-muted transition-colors hover:bg-raised hover:text-ink"
+      >About</a>
+      <a
+        href={withBase('/contact/')}
+        class="rounded-md px-3 py-2 text-sm text-ink-muted transition-colors hover:bg-raised hover:text-ink"
+      >Contact</a>
     </div>
 
+    <!-- Social icons + mobile toggle -->
     <div class="flex items-center gap-1">
       {socials.map(({ href, label, Icon }) => (
         <a
@@ -50,12 +112,11 @@ const socials = [
           target="_blank"
           rel="noopener noreferrer"
           aria-label={label}
-          class="rounded-md p-2 text-ink-muted transition-colors hover:bg-raised hover:text-ink"
+          class="hidden rounded-md p-2 text-ink-muted transition-colors hover:bg-raised hover:text-ink sm:block"
         >
-          <Icon size={18} />
+          <Icon size={17} />
         </a>
       ))}
-      <!-- Mobile menu toggle -->
       <button
         id="nav-toggle"
         type="button"
@@ -72,24 +133,59 @@ const socials = [
   <!-- Mobile menu -->
   <div id="mobile-menu" class="hidden border-t border-line bg-base md:hidden">
     <div class="mx-auto max-w-6xl space-y-1 px-4 py-3">
-      {navLinks.map((link) => (
-        <a
-          href={link.href}
-          class="block rounded-md px-3 py-2 text-sm text-ink-muted transition-colors hover:bg-raised hover:text-ink"
+      <details class="rounded-md">
+        <summary
+          class="flex cursor-pointer list-none items-center justify-between rounded-md px-3 py-2 text-sm text-ink-muted hover:bg-raised hover:text-ink"
         >
-          {link.label}
-        </a>
-      ))}
+          Categories
+          <svg class="chevron h-4 w-4 transition-transform group-open:rotate-180" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="mt-1 space-y-1 pl-3">
+          {categories.map((category) => (
+            <a
+              href={withBase(`/${category.slug}/`)}
+              class="block rounded-md px-3 py-2 text-sm text-ink-faint transition-colors hover:bg-raised hover:text-ink"
+            >
+              {category.name}
+              <span class="ml-2 font-mono text-[11px]">{counts.get(category.slug) ?? 0}</span>
+            </a>
+          ))}
+        </div>
+      </details>
+      <a href={withBase('/about/')} class="block rounded-md px-3 py-2 text-sm text-ink-muted transition-colors hover:bg-raised hover:text-ink">About</a>
+      <a href={withBase('/contact/')} class="block rounded-md px-3 py-2 text-sm text-ink-muted transition-colors hover:bg-raised hover:text-ink">Contact</a>
     </div>
   </div>
 </nav>
 
 <script>
+  // Desktop dropdown: click to toggle, close on outside click / Escape.
+  const root = document.querySelector<HTMLElement>('[data-dropdown-root]');
+  const button = root?.querySelector<HTMLButtonElement>('[data-dropdown-button]');
+  const menu = root?.querySelector<HTMLElement>('[data-dropdown-menu]');
+
+  const setOpen = (open: boolean) => {
+    button?.setAttribute('aria-expanded', String(open));
+    if (menu) menu.dataset.open = open ? 'true' : 'false';
+    root?.querySelector('[data-dropdown-chevron]')?.classList.toggle('rotate-180', open);
+  };
+
+  button?.addEventListener('click', () => {
+    setOpen(button.getAttribute('aria-expanded') !== 'true');
+  });
+  document.addEventListener('click', (e) => {
+    if (root && !root.contains(e.target as Node)) setOpen(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') setOpen(false);
+  });
+
+  // Mobile menu toggle
   const toggle = document.getElementById('nav-toggle');
-  const menu = document.getElementById('mobile-menu');
+  const mobileMenu = document.getElementById('mobile-menu');
   toggle?.addEventListener('click', () => {
     const expanded = toggle.getAttribute('aria-expanded') === 'true';
     toggle.setAttribute('aria-expanded', String(!expanded));
-    menu?.classList.toggle('hidden');
+    mobileMenu?.classList.toggle('hidden');
   });
 </script>

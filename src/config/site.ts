@@ -3,8 +3,8 @@
  * Update everything owner-specific here — no component edits required.
  */
 export const siteConfig = {
-  /** Short monospace wordmark — not a job title. */
-  wordmark: 'K.',
+  /** Full name shown as the site wordmark in the nav and footer. */
+  wordmark: 'Kareem Shiref',
   /** One-liners cycled in the homepage identity strip. */
   taglineRotation: [
     'exploring web application security',
@@ -12,14 +12,15 @@ export const siteConfig = {
     'documenting what I learn',
   ],
   intro:
-    "I write about the technical problems I work through — security research, backend engineering, and whatever I'm learning next.",
+    "I write about the technical problems I work through: security research, backend engineering, and whatever I'm learning next.",
   social: {
     github: 'https://github.com/kareemshiref205',
     linkedin: 'https://linkedin.com/in/REPLACE_ME',
     x: 'https://x.com/REPLACE_ME',
   },
-  /** Set to '/images/profile.jpg' (place file in public/images/) once available;
-   * when null the hero panel renders a gradient-mesh placeholder. */
+  /** Place your photo at `public/images/profile.jpg`, then set this to
+   * '/images/profile.jpg'. The base path is applied automatically.
+   * While null, the hero panel renders a gradient-mesh placeholder. */
   profileImage: null,
-  email: 'REPLACE_ME@example.com',
+  email: 'kareemshiref187@gmail.com',
 } as const;

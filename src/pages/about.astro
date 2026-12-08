@@ -1,14 +1,15 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { siteConfig } from '../config/site';
-import { Github, Linkedin, Twitter, Mail } from 'lucide-astro';
+import { Github, Linkedin, Mail } from 'lucide-astro';
+import XIcon from '../components/XIcon.astro';
 
 const { social, email } = siteConfig;
 
 const socials = [
   { href: social.github, label: 'GitHub', Icon: Github },
   { href: social.linkedin, label: 'LinkedIn', Icon: Linkedin },
-  { href: social.x, label: 'X (Twitter)', Icon: Twitter },
+  { href: social.x, label: 'X (Twitter)', Icon: XIcon },
 ];
 ---
 
@@ -20,7 +21,7 @@ const socials = [
     <div class="prose prose-invert mt-8 max-w-none">
       <p>
         I'm a technology professional working across security, backend engineering, and
-        infrastructure. This site is where I document what I work through — vulnerability
+        infrastructure. This site is where I document what I work through: vulnerability
         research, engineering problems, and the things I learn along the way.
       </p>
       <p>
@@ -30,7 +31,7 @@ const socials = [
       </p>
       <h2>Certifications</h2>
       <ul>
-        <li>Certification placeholder — update in <code>src/pages/about.astro</code></li>
+        <li>Certification placeholder: update in <code>src/pages/about.astro</code></li>
       </ul>
       <h2>Contact</h2>
       <p>
