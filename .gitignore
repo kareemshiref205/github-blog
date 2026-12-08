@@ -5,9 +5,6 @@ dist/
 # Dependencies
 node_modules/
 
-# Local dev notes — must exist locally, never committed
-development.md
-
 # Environment / secrets
 .env
 .env.*
