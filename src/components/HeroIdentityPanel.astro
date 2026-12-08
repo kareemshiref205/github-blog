@@ -1,0 +1,126 @@
+---
+import { siteConfig } from '../config/site';
+import { withBase } from '../lib/base';
+
+interface Props {
+  ctaHref?: string;
+}
+
+const { ctaHref = withBase('/writeups/') } = Astro.props;
+const { taglineRotation, intro, profileImage } = siteConfig;
+---
+
+<section class="relative border-b border-line">
+  <!-- Background glow -->
+  <div
+    class="pointer-events-none absolute inset-0"
+    style="background: radial-gradient(800px circle at 15% 10%, color-mix(in srgb, #6366f1 8%, transparent), transparent 55%);"
+    aria-hidden="true"
+  >
+  </div>
+
+  <div class="relative mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-24">
+    <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-[1.2fr_1fr] lg:gap-14">
+      <!-- Left: text column -->
+      <div>
+        <p class="tech-label mb-4 font-mono text-accent" style="color: var(--category-accent);">
+          <span id="typed-tagline" aria-live="polite"></span><span
+            class="ml-0.5 inline-block h-4 w-[2px] translate-y-[2px] animate-pulse bg-accent"
+            style="background: var(--category-accent, #6366f1);"
+            aria-hidden="true"
+          ></span>
+        </p>
+        <h1 class="text-4xl font-bold tracking-tight text-ink sm:text-5xl">
+          A working notebook of
+          <span class="block" style="color: var(--category-accent, #6366f1);">technical problems solved.</span>
+        </h1>
+        <p class="mt-6 max-w-xl text-lg leading-relaxed text-ink-muted">{intro}</p>
+        <div class="mt-8">
+          <a
+            href={ctaHref}
+            class="inline-flex items-center gap-2 rounded-lg border px-5 py-2.5 text-sm font-medium transition-all"
+            style={`color: var(--category-accent, #6366f1); border-color: color-mix(in srgb, var(--category-accent, #6366f1) 50%, transparent); background: color-mix(in srgb, var(--category-accent, #6366f1) 12%, transparent);`}
+          >
+            Read the latest
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- Right: angled/clipped profile panel -->
+      <div class="relative mx-auto w-full max-w-sm lg:justify-self-end">
+        <div
+          class="absolute -inset-1 rounded-lg opacity-60 blur-2xl"
+          style="background: linear-gradient(135deg, color-mix(in srgb, var(--category-accent, #6366f1) 40%, transparent), transparent 60%);"
+          aria-hidden="true"
+        >
+        </div>
+        <div
+          class="relative aspect-[4/5] overflow-hidden rounded-lg border-2"
+          style={`border-color: color-mix(in srgb, var(--category-accent, #6366f1) 45%, transparent); clip-path: polygon(0 6%, 100% 0, 94% 100%, 4% 96%);`}
+        >
+          {profileImage ? (
+            <img
+              src={profileImage}
+              alt="Profile photo"
+              class="h-full w-full object-cover"
+              loading="eager"
+              width="480"
+              height="600"
+            />
+          ) : (
+            <!-- Gradient-mesh placeholder (§6.2) -->
+            <div
+              class="relative h-full w-full"
+              style="background: linear-gradient(135deg, #18181f 0%, #0a0a0f 100%);"
+              role="img"
+              aria-label="Abstract placeholder panel"
+            >
+              <div class="absolute inset-0" style="background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--category-accent, #6366f1) 45%, transparent) 0%, transparent 50%), radial-gradient(circle at 75% 70%, color-mix(in srgb, #3b82f6 35%, transparent) 0%, transparent 45%), radial-gradient(circle at 55% 45%, color-mix(in srgb, #8b5cf6 25%, transparent) 0%, transparent 40%);"></div>
+              <div class="absolute inset-0 opacity-[0.07]" style="background-image: linear-gradient(var(--category-accent, #6366f1) 1px, transparent 1px), linear-gradient(90deg, var(--category-accent, #6366f1) 1px, transparent 1px); background-size: 28px 28px;"></div>
+              <span class="absolute bottom-4 left-4 font-mono text-xs text-ink-faint">// portrait pending</span>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Typed/rotating tagline (§3.2) — content-driven from siteConfig via data attributes.
+  const el = document.getElementById('typed-tagline');
+  const phrases = JSON.parse(
+    document.querySelector<HTMLElement>('#tagline-data')?.textContent ?? '[]'
+  ) as string[];
+
+  if (el && phrases.length > 0) {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion) {
+      el.textContent = phrases[0];
+    } else {
+      let phraseIdx = 0;
+      let charIdx = 0;
+      let deleting = false;
+      const tick = () => {
+        const phrase = phrases[phraseIdx];
+        charIdx += deleting ? -1 : 1;
+        el.textContent = phrase.slice(0, charIdx);
+        let delay = deleting ? 35 : 75;
+        if (!deleting && charIdx === phrase.length) {
+          delay = 2200; // hold before deleting
+          deleting = true;
+        } else if (deleting && charIdx === 0) {
+          deleting = false;
+          phraseIdx = (phraseIdx + 1) % phrases.length;
+          delay = 400;
+        }
+        setTimeout(tick, delay);
+      };
+      tick();
+    }
+  }
+</script>
+
+<!-- Phrases serialized for the client script (keeps config as single source). -->
+<script type="application/json" id="tagline-data" set:html={JSON.stringify(taglineRotation)} />

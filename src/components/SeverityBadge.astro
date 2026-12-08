@@ -1,0 +1,22 @@
+---
+/** Vulnerability severity badge with standard color coding (§3.3). */
+export type Severity = 'Critical' | 'High' | 'Medium' | 'Low';
+interface Props {
+  level: Severity | string;
+}
+
+const { level } = Astro.props;
+const color =
+  ({ Critical: 'var(--severity-critical)', High: 'var(--severity-high)', Medium: 'var(--severity-medium)', Low: 'var(--severity-low)' } as Record<string, string>)[level] ??
+  'var(--severity-low)';
+---
+
+<span
+  class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-xs font-semibold uppercase tracking-wider"
+  style={`color: ${color}; border-color: color-mix(in srgb, ${color} 40%, transparent); background: color-mix(in srgb, ${color} 10%, transparent);`}
+  role="status"
+  aria-label={`Severity: ${level}`}
+>
+  <span class="h-1.5 w-1.5 rounded-full" style={`background: ${color};`} aria-hidden="true"></span>
+  {level}
+</span>

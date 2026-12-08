@@ -1,0 +1,56 @@
+---
+import TagBadge from './TagBadge.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  href: string;
+  date: Date;
+  tags?: string[];
+  categoryName?: string;
+  categoryAccent?: string;
+  compact?: boolean;
+}
+
+const {
+  title,
+  description,
+  href,
+  date,
+  tags = [],
+  categoryName,
+  categoryAccent,
+  compact = false,
+} = Astro.props;
+
+const formattedDate = date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+---
+
+<a
+  href={href}
+  class="reveal group block rounded-xl border border-line bg-surface p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-line-strong"
+>
+  {(categoryName || tags.length > 0) && (
+    <div class="mb-3 flex flex-wrap items-center gap-2">
+      {categoryName && (
+        <span
+          class="rounded-full border px-2.5 py-0.5 font-mono text-[11px]"
+          style={`color: ${categoryAccent ?? 'var(--category-accent, #6366f1)'}; border-color: color-mix(in srgb, ${categoryAccent ?? 'var(--category-accent, #6366f1)'} 40%, transparent); background: color-mix(in srgb, ${categoryAccent ?? 'var(--category-accent, #6366f1)'} 10%, transparent);`}
+        >
+          {categoryName}
+        </span>
+      )}
+      {!compact && tags.slice(0, 3).map((tag) => <TagBadge tag={tag} />)}
+    </div>
+  )}
+
+  <h3 class={`font-semibold leading-snug transition-colors ${compact ? 'text-base' : 'text-lg'} group-hover:text-[color:var(--category-accent)]`}>
+    {title}
+  </h3>
+
+  {!compact && <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-ink-muted">{description}</p>}
+
+  <div class="mt-3 flex items-center gap-2 font-mono text-xs text-ink-faint">
+    <time datetime={date.toISOString()}>{formattedDate}</time>
+  </div>
+</a>

@@ -1,0 +1,126 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import { categories, getCategory } from '../../config/categories';
+import { getCollection } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import { withBase } from '../../lib/base';
+import type { LucideIcon } from 'lucide-astro';
+import { FileText, Terminal, Tags, ListFilter } from 'lucide-astro';
+
+export async function getStaticPaths() {
+  return categories.map((category) => ({
+    params: { category: category.slug },
+    props: { category },
+  }));
+}
+
+const { category } = Astro.props;
+const accent = category.accentColor;
+
+const allArticles = (await getCollection('articles', ({ data }) => !data.draft))
+  .filter((a: CollectionEntry<'articles'>) => a.data.category === category.slug)
+  .sort((a: CollectionEntry<'articles'>, b: CollectionEntry<'articles'>) => b.data.date.valueOf() - a.data.date.valueOf());
+
+const allTags = [...new Set(allArticles.flatMap((a: CollectionEntry<'articles'>) => a.data.tags))].sort();
+
+// Icon registry — extend when the registry gains a new icon name.
+const icons: Record<string, LucideIcon> = { 'file-text': FileText, terminal: Terminal };
+const Icon = icons[category.icon] ?? FileText;
+---
+
+<BaseLayout title={category.name} description={category.description} accent={accent}>
+  <!-- Full-bleed category landing header -->
+  <header
+    class="relative overflow-hidden border-b border-line"
+    style={`--category-accent: ${accent};`}
+  >
+    <div
+      class="pointer-events-none absolute inset-0"
+      style={`background: radial-gradient(700px circle at 20% 0%, color-mix(in srgb, ${accent} 12%, transparent), transparent 60%);`}
+      aria-hidden="true"
+    >
+    </div>
+    <div class="relative mx-auto max-w-6xl px-4 py-16 sm:px-6">
+      <div
+        class="mb-5 flex h-12 w-12 items-center justify-center rounded-lg border"
+        style={`color: ${accent}; border-color: color-mix(in srgb, ${accent} 35%, transparent); background: color-mix(in srgb, ${accent} 10%, transparent);`}
+      >
+        <Icon size={22} />
+      </div>
+      <h1 class="text-4xl font-bold tracking-tight text-ink sm:text-5xl">{category.name}</h1>
+      <p class="mt-4 max-w-2xl text-lg text-ink-muted">{category.description}</p>
+      <p class="mt-6 font-mono text-xs text-ink-faint">
+        {allArticles.length} {allArticles.length === 1 ? 'article' : 'articles'}
+      </p>
+    </div>
+  </header>
+
+  <!-- Tag filter -->
+  {allTags.length > 0 && (
+    <div class="mx-auto max-w-6xl px-4 pt-10 sm:px-6" style={`--category-accent: ${accent};`}>
+      <div class="flex items-center gap-3">
+        <span class="flex items-center gap-1.5 tech-label">
+          <ListFilter size={14} /> Filter by tag:
+        </span>
+        <div class="flex flex-wrap gap-2" id="tag-filters">
+          <button
+            type="button"
+            class="tag-filter rounded-full border border-line bg-raised px-3 py-1 font-mono text-xs transition-colors"
+            data-tag="*"
+            data-active="true"
+          >All</button>
+          {allTags.map((tag) => (
+            <button
+              type="button"
+              class="tag-filter rounded-full border border-line bg-raised px-3 py-1 font-mono text-xs text-ink-muted transition-colors"
+              data-tag={tag}
+            >#{tag}</button>
+          ))}
+        </div>
+      </div>
+    </div>
+  )}
+
+  <section class="mx-auto max-w-6xl px-4 py-10 sm:px-6" style={`--category-accent: ${accent};`}>
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {allArticles.map((article) => (
+        <div class="article-item" data-tags={article.data.tags.join(',')}>
+          <ArticleCard
+            title={article.data.title}
+            description={article.data.description}
+            href={withBase(`/${category.slug}/${article.id}/`)}
+            date={article.data.date}
+            tags={article.data.tags}
+            categoryName={category.name}
+            categoryAccent={accent}
+          />
+        </div>
+      ))}
+    </div>
+    {allArticles.length === 0 && (
+      <p class="py-12 text-center text-ink-faint">No articles published in this category yet.</p>
+    )}
+  </section>
+</BaseLayout>
+
+<script>
+  const filters = document.querySelectorAll<HTMLButtonElement>('.tag-filter');
+  const items = document.querySelectorAll<HTMLElement>('.article-item');
+  filters.forEach((btn) =>
+    btn.addEventListener('click', () => {
+      const tag = btn.dataset.tag ?? '*';
+      filters.forEach((b) => {
+        b.setAttribute('data-active', String(b === btn));
+        const active = b.getAttribute('data-active') === 'true';
+        b.classList.toggle('text-ink', active);
+        b.style.borderColor = active ? 'var(--category-accent)' : '';
+        b.style.color = active ? 'var(--category-accent)' : '';
+      });
+      items.forEach((item) => {
+        const tags = (item.dataset.tags ?? '').split(',');
+        item.style.display = tag === '*' || tags.includes(tag) ? '' : 'none';
+      });
+    })
+  );
+</script>

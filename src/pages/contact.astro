@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteConfig } from '../config/site';
+import { Mail } from 'lucide-astro';
+
+const { email } = siteConfig;
+---
+
+<BaseLayout title="Contact" description="How to get in touch.">
+  <section class="mx-auto max-w-prose px-4 py-16 sm:px-6">
+    <p class="tech-label mb-3" style="color: var(--category-accent);">Contact</p>
+    <h1 class="text-4xl font-bold tracking-tight text-ink">Get in touch</h1>
+
+    <p class="mt-6 text-lg leading-relaxed text-ink-muted">
+      Have a question about a writeup, found an issue, or just want to talk shop? Email works
+      best — I read everything, even if replies can take a while.
+    </p>
+
+    <a
+      href={`mailto:${email}`}
+      class="mt-8 inline-flex items-center gap-3 rounded-lg border px-5 py-3 font-mono text-sm transition-colors"
+      style={`color: var(--category-accent); border-color: color-mix(in srgb, var(--category-accent) 50%, transparent); background: color-mix(in srgb, var(--category-accent) 10%, transparent);`}
+    >
+      <Mail size={18} />
+      {email}
+    </a>
+
+    <p class="mt-10 text-sm text-ink-faint">
+      For responsible disclosure related to anything published on this site, please use the same
+      address and include <span class="font-mono">[DISCLOSURE]</span> in the subject line.
+    </p>
+  </section>
+</BaseLayout>

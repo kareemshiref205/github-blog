@@ -1,0 +1,93 @@
+---
+/**
+ * HTTP request/response pair display (§3.3). Side-by-side on desktop,
+ * stacked on mobile. Method-colored badge + syntax-colored content.
+ */
+interface Props {
+  request: string;
+  response: string;
+  /** Fake host shown in the pane headers. */
+  host?: string;
+}
+
+const { request, response, host = 'target.com' } = Astro.props;
+
+const methods = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'] as const;
+const requestMethod =
+  methods.find((m) => request.trimStart().toUpperCase().startsWith(m)) ?? 'GET';
+const statusMatch = response.match(/HTTP\/[\d.]+\s+(\d+)/);
+const statusCode = statusMatch ? statusMatch[1] : '200';
+
+function statusColor(code: string): string {
+  if (code.startsWith('2')) return 'var(--method-post)';
+  if (code.startsWith('3')) return 'var(--method-get)';
+  if (code.startsWith('4') || code.startsWith('5')) return 'var(--method-delete)';
+  return 'var(--method-options)';
+}
+
+const escape = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+/** Rough HTTP highlighting: request/status lines, header names, header values. */
+function highlightHttp(raw: string): string {
+  return escape(raw)
+    .split('\n')
+    .map((line) => {
+      if (/^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\s/.test(line) || /^HTTP\//.test(line)) {
+        return `<span class="hl-status-line">${line}</span>`;
+      }
+      const headerMatch = line.match(/^([A-Za-z0-9-]+):\s*(.*)$/);
+      if (headerMatch) {
+        return `<span class="hl-header-name">${headerMatch[1]}</span>: <span class="hl-header-value">${headerMatch[2]}</span>`;
+      }
+      return line;
+    })
+    .join('\n');
+}
+
+const reqHtml = highlightHttp(request);
+const resHtml = highlightHttp(response);
+---
+
+<div class="my-6 grid grid-cols-1 gap-4 overflow-hidden rounded-xl border border-line lg:grid-cols-2">
+  <!-- Request -->
+  <div class="min-w-0">
+    <div class="flex items-center justify-between border-b border-line bg-raised px-4 py-2.5">
+      <div class="flex items-center gap-2">
+        <span
+          class="rounded px-2 py-0.5 font-mono text-[11px] font-bold tracking-wide"
+          style={`color: var(--method-${requestMethod.toLowerCase()}, var(--method-get)); background: color-mix(in srgb, var(--method-${requestMethod.toLowerCase()}, var(--method-get)) 15%, transparent);`}
+        >{requestMethod}</span>
+        <span class="font-mono text-xs text-ink-faint truncate">{host}</span>
+      </div>
+      <span class="tech-label">Request</span>
+    </div>
+    <pre class="h-full overflow-x-auto bg-surface p-4 text-xs leading-relaxed"><code class="font-mono whitespace-pre" set:html={reqHtml} /></pre>
+  </div>
+
+  <!-- Response -->
+  <div class="min-w-0 border-t border-line lg:border-t-0 lg:border-l">
+    <div class="flex items-center justify-between border-b border-line bg-raised px-4 py-2.5">
+      <div class="flex items-center gap-2">
+        <span
+          class="rounded px-2 py-0.5 font-mono text-[11px] font-bold tracking-wide"
+          style={`color: ${statusColor(statusCode)}; background: color-mix(in srgb, ${statusColor(statusCode)} 15%, transparent);`}
+        >{statusCode}</span>
+        <span class="font-mono text-xs text-ink-faint truncate">{host}</span>
+      </div>
+      <span class="tech-label">Response</span>
+    </div>
+    <pre class="h-full overflow-x-auto bg-surface p-4 text-xs leading-relaxed"><code class="font-mono whitespace-pre" set:html={resHtml} /></pre>
+  </div>
+</div>
+
+<style>
+  .hl-status-line {
+    color: #f4f4f5;
+    font-weight: 600;
+  }
+  .hl-header-name {
+    color: var(--method-get);
+  }
+  .hl-header-value {
+    color: #d4d4d8;
+  }
+</style>

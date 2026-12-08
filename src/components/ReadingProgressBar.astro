@@ -1,0 +1,28 @@
+---
+/** Thin reading progress bar pinned under the sticky nav (article pages only). */
+---
+
+<div
+  id="reading-progress"
+  class="fixed inset-x-0 top-16 z-40 h-0.5 bg-transparent"
+  aria-hidden="true"
+>
+  <div
+    class="h-full w-0 bg-[color:var(--category-accent)] transition-[width] duration-100"
+    style="background: var(--category-accent, #6366f1);"
+  ></div>
+</div>
+
+<script>
+  const bar = document.querySelector('#reading-progress > div');
+  if (bar) {
+    const update = () => {
+      const el = document.documentElement;
+      const scrollable = el.scrollHeight - el.clientHeight;
+      const pct = scrollable > 0 ? Math.min(100, (el.scrollTop / scrollable) * 100) : 0;
+      (bar as HTMLElement).style.width = `${pct}%`;
+    };
+    window.addEventListener('scroll', update, { passive: true });
+    update();
+  }
+</script>

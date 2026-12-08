@@ -1,0 +1,32 @@
+---
+/** Collapsible expand/collapse section, opt-in by the author in MDX. */
+interface Props {
+  title: string;
+  open?: boolean;
+}
+
+const { title, open = false } = Astro.props;
+---
+
+<details class="group my-6 overflow-hidden rounded-lg border border-line" open={open}>
+  <summary
+    class="flex cursor-pointer list-none items-center justify-between bg-raised px-4 py-3 text-sm font-medium text-ink transition-colors hover:text-accent"
+  >
+    {title}
+    <svg
+      class="chevron h-4 w-4 shrink-0 text-ink-faint transition-transform group-open:rotate-180"
+      xmlns="http://www.w3.org/2000/svg"
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    ><path d="m6 9 6 6 6-6"/></svg>
+  </summary>
+  <div class="border-t border-line px-4 py-4 text-sm text-ink-muted [&>p]:m-0 [&>p+p]:mt-3">
+    <slot />
+  </div>
+</details>

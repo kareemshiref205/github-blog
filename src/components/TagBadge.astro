@@ -1,0 +1,11 @@
+---
+interface Props {
+  tag: string;
+}
+
+const { tag } = Astro.props;
+---
+
+<span class="rounded-full border border-line bg-raised px-2.5 py-0.5 font-mono text-xs text-ink-muted">
+  #{tag}
+</span>

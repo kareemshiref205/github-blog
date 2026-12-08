@@ -1,0 +1,52 @@
+---
+import type { CategoryTheme } from '../config/categories';
+import { FileText, Terminal, ArrowRight } from 'lucide-astro';
+import { withBase } from '../lib/base';
+
+interface Props {
+  category: CategoryTheme;
+  count: number;
+}
+
+const { category, count } = Astro.props;
+
+// Icon registry — extend when the registry gains a new icon name.
+const icons: Record<string, typeof FileText> = {
+  'file-text': FileText,
+  terminal: Terminal,
+};
+const Icon = icons[category.icon] ?? FileText;
+---
+
+<a
+  href={withBase(`/${category.slug}/`)}
+  class="reveal group relative flex flex-col overflow-hidden rounded-2xl border border-line bg-surface p-6 transition-all duration-300 hover:-translate-y-1 hover:border-line-strong"
+  style={`--category-accent: ${category.accentColor};`}
+>
+  <div
+    class="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+    style={`background: radial-gradient(600px circle at 20% 0%, color-mix(in srgb, var(--category-accent) 10%, transparent), transparent 60%);`}
+    aria-hidden="true"
+  >
+  </div>
+
+  <div
+    class="mb-4 flex h-11 w-11 items-center justify-center rounded-lg border"
+    style={`color: var(--category-accent); border-color: color-mix(in srgb, var(--category-accent) 35%, transparent); background: color-mix(in srgb, var(--category-accent) 10%, transparent);`}
+  >
+    <Icon size={20} />
+  </div>
+
+  <h3 class="text-lg font-semibold text-ink">{category.name}</h3>
+  <p class="mt-2 flex-1 text-sm leading-relaxed text-ink-muted">{category.description}</p>
+
+  <div class="mt-5 flex items-center justify-between">
+    <span class="font-mono text-xs text-ink-faint">
+      {count} {count === 1 ? 'article' : 'articles'}
+    </span>
+    <span class="flex items-center gap-1 font-mono text-xs transition-colors" style="color: var(--category-accent);">
+      Browse
+      <ArrowRight size={14} class="transition-transform group-hover:translate-x-0.5" />
+    </span>
+  </div>
+</a>

@@ -1,0 +1,64 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteConfig } from '../config/site';
+import { Github, Linkedin, Twitter, Mail } from 'lucide-astro';
+
+const { social, email } = siteConfig;
+
+const socials = [
+  { href: social.github, label: 'GitHub', Icon: Github },
+  { href: social.linkedin, label: 'LinkedIn', Icon: Linkedin },
+  { href: social.x, label: 'X (Twitter)', Icon: Twitter },
+];
+---
+
+<BaseLayout title="About" description="About the author of this technology blog.">
+  <section class="mx-auto max-w-prose px-4 py-16 sm:px-6">
+    <p class="tech-label mb-3" style="color: var(--category-accent);">About</p>
+    <h1 class="text-4xl font-bold tracking-tight text-ink">About</h1>
+
+    <div class="prose prose-invert mt-8 max-w-none">
+      <p>
+        I'm a technology professional working across security, backend engineering, and
+        infrastructure. This site is where I document what I work through — vulnerability
+        research, engineering problems, and the things I learn along the way.
+      </p>
+      <p>
+        I don't believe in committing to a single specialty label. You'll find writeups on web
+        application penetration testing here, alongside backend and DevOps topics, depending on
+        what I'm deep into at the time.
+      </p>
+      <h2>Certifications</h2>
+      <ul>
+        <li>Certification placeholder — update in <code>src/pages/about.astro</code></li>
+      </ul>
+      <h2>Contact</h2>
+      <p>
+        The fastest way to reach me is email at
+        <a href={`mailto:${email}`}>{email}</a>.
+      </p>
+    </div>
+
+    <h2 class="mt-12 text-xl font-bold text-ink">Elsewhere</h2>
+    <div class="mt-4 flex flex-col gap-2">
+      {socials.map(({ href, label, Icon }) => (
+        <a
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="flex items-center gap-3 rounded-lg border border-line bg-surface px-4 py-3 text-sm text-ink-muted transition-colors hover:border-line-strong hover:text-ink"
+        >
+          <Icon size={18} />
+          {label}
+        </a>
+      ))}
+      <a
+        href={`mailto:${email}`}
+        class="flex items-center gap-3 rounded-lg border border-line bg-surface px-4 py-3 text-sm text-ink-muted transition-colors hover:border-line-strong hover:text-ink"
+      >
+        <Mail size={18} />
+        {email}
+      </a>
+    </div>
+  </section>
+</BaseLayout>

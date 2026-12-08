@@ -1,0 +1,72 @@
+---
+/**
+ * Sticky table-of-contents sidebar (desktop) + top dropdown (mobile).
+ * Heading list comes from the ArticleLayout's built headings; JS marks the
+ * active section while scrolling.
+ */
+interface Props {
+  headings: { depth: number; slug: string; text: string }[];
+}
+
+const { headings } = Astro.props;
+---
+
+<div>
+  <p class="tech-label mb-3">On this page</p>
+
+  <!-- Desktop list -->
+  <nav class="hidden lg:block" aria-label="Table of contents">
+    <ul class="space-y-1">
+      {headings.map((h) => (
+        <li>
+          <a
+            href={`#${h.slug}`}
+            class={`toc-link ${h.depth > 2 ? 'pl-6' : ''}`}
+            data-toc-link={h.slug}
+          >{h.text}</a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+
+  <!-- Mobile dropdown -->
+  <details class="rounded-lg border border-line lg:hidden">
+    <summary class="cursor-pointer list-none bg-raised px-4 py-2.5 text-sm text-ink-muted">
+      Table of contents
+    </summary>
+    <nav class="border-t border-line px-4 py-3" aria-label="Table of contents (mobile)">
+      <ul class="space-y-1">
+        {headings.map((h) => (
+          <li>
+            <a
+              href={`#${h.slug}`}
+              class={`toc-link ${h.depth > 2 ? 'pl-6' : ''}`}
+              data-toc-link={h.slug}
+            >{h.text}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </details>
+</div>
+
+<script>
+  const links = document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]');
+  const targets = Array.from(links)
+    .map((l) => document.getElementById(l.dataset.tocLink ?? ''))
+    .filter((el): el is HTMLElement => el !== null);
+
+  const setActive = (slug: string) => {
+    links.forEach((l) => l.setAttribute('data-active', String(l.dataset.tocLink === slug)));
+  };
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) setActive(entry.target.id);
+      }
+    },
+    { rootMargin: '-5rem 0px -70% 0px' }
+  );
+  targets.forEach((t) => observer.observe(t));
+</script>
