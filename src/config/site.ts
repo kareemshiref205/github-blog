@@ -21,6 +21,6 @@ export const siteConfig = {
   /** Place your photo at `public/images/profile.jpg`, then set this to
    * '/images/profile.jpg'. The base path is applied automatically.
    * While null, the hero panel renders a gradient-mesh placeholder. */
-  profileImage: null,
+  profileImage: '/images/profile.png',
   email: 'kareemshiref187@gmail.com',
 } as const;
